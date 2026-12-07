@@ -15,7 +15,9 @@
  */
 package ee.jakarta.tck.mvc.tests.mvc.controller.mediatype;
 
+import org.htmlunit.HttpMethod;
 import org.htmlunit.WebClient;
+import org.htmlunit.WebRequest;
 import org.htmlunit.WebResponse;
 import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.junit.Arquillian;
@@ -33,6 +35,7 @@ import java.net.URL;
 
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
 
 @RunWith(Arquillian.class)
@@ -66,6 +69,44 @@ public class MediaTypeTest {
         assertThat(response.getStatusCode(), equalTo(200));
         assertThat(response.getContentType(), equalTo("text/html"));
         assertThat(response.getContentAsString(), containsString("Some rendered view"));
+
+    }
+
+    /**
+     * Moreover, the default media type for a response is assumed to be text/html, but otherwise can be declared
+     * using @Produces just like in JAX-RS
+     */
+    @Test
+    @SpecAssertion(section = Sections.MVC_CONTROLLERS, id = "default-mediatype")
+    public void defaultMediaTypeIsNotNegotiated() throws IOException {
+        for (String path : new String[]{"default", "view"}) {
+            for (String accept : new String[]{"application/xml", "application/json"}) {
+                assertDefaultMediaTypeOrNotAcceptable(path, accept);
+            }
+        }
+    }
+
+    /*
+     * A controller without @Produces produces text/html, as if it was declared with @Produces("text/html"). For a
+     * request that doesn't accept text/html, the response is either 406 Not Acceptable or a text/html view, but
+     * never a view sent as one of the accepted media types.
+     */
+    private void assertDefaultMediaTypeOrNotAcceptable(String path, String accept) throws IOException {
+
+        WebClient webClient = new WebClient();
+        webClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
+
+        WebRequest request = new WebRequest(new URL(baseUrl.toString() + "mvc/mediatype/" + path), HttpMethod.GET);
+        request.setAdditionalHeader("Accept", accept);
+
+        WebResponse response = webClient.getPage(request).getWebResponse();
+
+        String message = "GET mvc/mediatype/" + path + " with Accept: " + accept;
+        if (response.getStatusCode() != 406) {
+            assertEquals(message, 200, response.getStatusCode());
+            assertEquals(message, "text/html", response.getContentType());
+            assertThat(message, response.getContentAsString(), containsString("Some rendered view"));
+        }
 
     }
 

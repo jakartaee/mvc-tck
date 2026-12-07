@@ -16,6 +16,7 @@
 package ee.jakarta.tck.mvc.tests.mvc.controller.mediatype;
 
 import jakarta.mvc.Controller;
+import jakarta.mvc.View;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -28,6 +29,12 @@ public class MediaTypeController {
     @Path("default")
     public String defaultMediaType() {
         return "view.jsp";
+    }
+
+    @GET
+    @Path("view")
+    @View("view.jsp")
+    public void defaultMediaTypeOfView() {
     }
 
     @GET
