@@ -1,0 +1,126 @@
+/*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License v. 2.0, which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the
+ * Eclipse Public License v. 2.0 are satisfied: GNU General Public License,
+ * version 2 with the GNU Classpath Exception, which is available at
+ * https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ */
+package ee.jakarta.tck.mvc.tests.binding.inheritance;
+
+import org.htmlunit.HttpMethod;
+import org.htmlunit.WebClient;
+import org.htmlunit.WebRequest;
+import org.htmlunit.html.HtmlPage;
+import org.htmlunit.util.NameValuePair;
+import ee.jakarta.tck.mvc.Sections;
+import ee.jakarta.tck.mvc.util.Archives;
+import org.jboss.arquillian.container.test.api.Deployment;
+import org.jboss.arquillian.junit.Arquillian;
+import org.jboss.arquillian.test.api.ArquillianResource;
+import org.jboss.shrinkwrap.api.spec.WebArchive;
+import org.jboss.test.audit.annotations.SpecAssertion;
+import org.jboss.test.audit.annotations.SpecVersion;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.io.IOException;
+import java.net.URL;
+import java.util.Arrays;
+
+import static org.hamcrest.CoreMatchers.equalTo;
+import static org.junit.Assert.assertThat;
+
+/**
+ * Jakarta MVC binding rules apply to fields declared in a superclass of a class injected
+ * using <code>@BeanParam</code>.
+ */
+@RunWith(Arquillian.class)
+@SpecVersion(spec = "mvc", version = "3.1")
+public class BindingInheritanceTest {
+
+    @ArquillianResource
+    private URL baseUrl;
+
+    private WebClient webClient;
+
+    @Deployment(testable = false)
+    public static WebArchive createDeployment() {
+        return Archives.getMvcArchive()
+                .addClass(BindingInheritanceBeanParamController.class)
+                .addClass(BindingInheritanceBaseForm.class)
+                .addClass(BindingInheritanceForm.class)
+                .addView("binding/inheritance/result.jsp")
+                .build();
+    }
+
+    @Before
+    public void before() {
+        webClient = new WebClient();
+        webClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
+        webClient.getOptions().setRedirectEnabled(false);
+    }
+
+    @Test
+    @SpecAssertion(section = Sections.BINDING_ANNOTATION, id = "mvc-binding-inherited")
+    public void beanParamInheritedFieldIsBound() throws IOException {
+        assertValid(submit("20", "Duke"));
+    }
+
+    @Test
+    @SpecAssertion(section = Sections.BINDING_ANNOTATION, id = "mvc-binding-inherited")
+    public void beanParamInheritedFieldValidationError() throws IOException {
+        assertAgeError(submit("12", "Duke"));
+    }
+
+    @Test
+    @SpecAssertion(section = Sections.BINDING_ANNOTATION, id = "mvc-binding-inherited")
+    public void beanParamInheritedFieldBindingError() throws IOException {
+        assertAgeError(submit("foobar", "Duke"));
+    }
+
+    private static void assertValid(HtmlPage page) {
+        assertThat(page.getWebResponse().getStatusCode(), equalTo(200));
+        assertThat(value(page, "allErrors"), equalTo("0"));
+        assertThat(value(page, "age"), equalTo("20"));
+        assertThat(value(page, "name"), equalTo("Duke"));
+    }
+
+    /*
+     * The controller is invoked despite the invalid value of the inherited field, and the error
+     * is reported for that field only.
+     */
+    private static void assertAgeError(HtmlPage page) {
+        assertThat(page.getWebResponse().getStatusCode(), equalTo(200));
+        assertThat(value(page, "allErrors"), equalTo("1"));
+        assertThat(value(page, "ageErrors"), equalTo("1"));
+        assertThat(value(page, "nameErrors"), equalTo("0"));
+        assertThat(value(page, "name"), equalTo("Duke"));
+    }
+
+    private HtmlPage submit(String age, String name) throws IOException {
+
+        WebRequest request = new WebRequest(new URL(baseUrl.toString() + "mvc/binding/inheritance/bean-param"),
+                HttpMethod.POST);
+        request.setRequestParameters(Arrays.asList(
+                new NameValuePair("age", age),
+                new NameValuePair("name", name)
+        ));
+
+        return webClient.getPage(request);
+
+    }
+
+    private static String value(HtmlPage page, String id) {
+        return page.getElementById(id).getTextContent().trim();
+    }
+
+}
