@@ -17,6 +17,7 @@ package ee.jakarta.tck.mvc.tests.mvc.controller.returntype;
 
 import jakarta.mvc.Controller;
 import jakarta.mvc.View;
+import jakarta.mvc.Viewable;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Response;
@@ -42,6 +43,18 @@ public class ReturnTypesController {
     @Path("void-no-view")
     public void voidWithoutView() {
         // void return type AND no @View annotation
+    }
+
+    @GET
+    @Path("viewable")
+    public Viewable viewable() {
+        return new Viewable("view.jsp");
+    }
+
+    @GET
+    @Path("response-viewable")
+    public Response responseWithViewable() {
+        return Response.ok(new Viewable("view.jsp")).build();
     }
 
     @GET

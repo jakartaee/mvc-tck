@@ -110,6 +110,43 @@ public class ReturnTypeTest {
     }
 
     /**
+     * A Viewable returned is interpreted as a view
+     */
+    @Test
+    @SpecAssertion(section = Sections.MVC_CONTROLLERS, id = "return-viewable")
+    public void viewableReturnType() throws IOException {
+
+        WebResponse response = new WebClient()
+                .getPage(baseUrl.toString() + "mvc/return/viewable")
+                .getWebResponse();
+
+        // a Viewable renders the view it describes
+        assertThat(response.getStatusCode(), equalTo(200));
+        assertThat(response.getContentAsString(), containsString("Some rendered view"));
+
+    }
+
+    /**
+     * A JAX-RS Response whose entity's type is one of the above
+     */
+    @Test
+    @SpecAssertions({
+            @SpecAssertion(section = Sections.MVC_CONTROLLERS, id = "return-response"),
+            @SpecAssertion(section = Sections.MVC_CONTROLLERS, id = "return-viewable")
+    })
+    public void responseWithViewableEntity() throws IOException {
+
+        WebResponse response = new WebClient()
+                .getPage(baseUrl.toString() + "mvc/return/response-viewable")
+                .getWebResponse();
+
+        // Viewable entity
+        assertThat(response.getStatusCode(), equalTo(200));
+        assertThat(response.getContentAsString(), containsString("Some rendered view"));
+
+    }
+
+    /**
      * A JAX-RS Response whose entity's type is one of the above
      */
     @Test

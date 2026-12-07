@@ -24,6 +24,7 @@ public class Sections {
     public static final String MVC_CONTROLLER_INSTANCES = "controller_instances";
     public static final String MVC_RESPONSE = "response";
     public static final String MVC_REDIRECT = "redirect";
+    public static final String MVC_EXCEPTION_MAPPERS = "exception_mappers";
     public static final String MVC_MODELS = "models";
     public static final String MVC_VIEWS = "views";
     public static final String MVC_BUILDING_URIS = "mvc_uri";
