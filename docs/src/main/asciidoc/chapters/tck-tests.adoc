@@ -1,7 +1,7 @@
 ////
 
     Copyright © 2019 Christian Kaltepoth
-    Copyright (c) 2020, 2025 Contributors to the Eclipse Foundation
+    Copyright (c) 2020, 2026 Contributors to the Eclipse Foundation
 
     This program and the accompanying materials are made available under the
     terms of the Eclipse Public License v. 2.0, which is available at
@@ -19,8 +19,8 @@
 [[running_tck_tests]]
 == Running the TCK tests
 
-This chapter describes how to run and configure the TCK test suite against a given Jakarta MVC {mvc-spec-version} implementation in a given Java EE container.
-The testsuite uses http://arquillian.org/[Arquillian] to execute tests against real Java EE containers.
+This chapter describes how to run and configure the TCK test suite against a given Jakarta MVC {mvc-spec-version} implementation in a given Jakarta EE container.
+The testsuite uses http://arquillian.org/[Arquillian] to execute tests against real Jakarta EE containers.
 It is strongly recommended making yourself familiar with the Arquillian documentation.
 It will give you a deeper understanding of the different parts described in the following sections.
 
@@ -28,27 +28,26 @@ It will give you a deeper understanding of the different parts described in the 
 
 The TCK contains a directory `sample` which contains an example project for running the TCK and
 which should be used as a template for creating new projects.
-This sample project is using the reference implementation Eclipse Krazo and runs the TCK against Eclipse Glassfish 8.x.
+This sample project is using the reference implementation Eclipse Krazo and runs the TCK against Eclipse GlassFish 9.x.
 
-The project is using Apache Maven is contains just three files:
+The project uses Apache Maven and contains just three files:
 
 `pom.xml`::
-  The Maven POM file imports the TCK BOM, declares all required dependencies and configure the Maven Surefire Plugin
+  The Maven POM file imports the TCK BOM, declares all required dependencies and configures the Maven Surefire Plugin
   to run the tests defined by the Jakarta MVC {mvc-spec-version} TCK.
 
 `arquillian.xml`::
-  This file configures Arquillian to deploy the web applications which are used by the TCK tests to Eclipse Glassfish.
+  This file configures Arquillian to deploy the web applications which are used by the TCK tests to Eclipse GlassFish.
 
 `KrazoGlassfishProvider.java`::
   This Java class is an implementation of the `ee.jakarta.tck.mvc.api.BaseArchiveProvider` interface which is part of the TCK.
   The responsibility of the archive provider is to create a base Shrinkwrap archive which is used by all TCK
   tests. The archive produced by the provider depends on the specific environment you are running the tests
-  against. As Jakarta MVC {mvc-spec-version} API and implementation is not provided by Eclipse Glassfish, the `KrazoGlassfishProvider`
-  builds and archive which adds the API JAR and Eclipse Krazo to the `/WEB-INF/lib` directory of the archive so
-  that both are deployed as part of the web application.
+  against. The `KrazoGlassfishProvider` builds an archive which adds the Jakarta MVC {mvc-spec-version} API JAR and
+  Eclipse Krazo to the `/WEB-INF/lib` directory of the archive so that both are deployed as part of the web application.
 
-Running the TCK is simple. First you have to download, unpack and start Eclipse GlassFish 8.x.
-Then just execute the following command in the sample project folder to run the TCK against this Eclipse GlassFish 8.x instance:
+Running the TCK is simple. First you have to download, unpack and start Eclipse GlassFish 9.x.
+Then just execute the following command in the sample project folder to run the TCK against this Eclipse GlassFish 9.x instance:
 
 [source,sh]
 ----
@@ -59,10 +58,10 @@ After a few minutes you should get an output like this:
 
 ----
 [...]
-Running org.mvcspec.tck.tests.mvc.controller.mediatype.MediaTypeTest
-Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.109 sec - in org.mvcspec.tck.tests.mvc.controller.mediatype.MediaTypeTest
-Running org.mvcspec.tck.tests.mvc.controller.inject.InjectParamsTest
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.047 sec - in org.mvcspec.tck.tests.mvc.controller.inject.InjectParamsTest
+Running ee.jakarta.tck.mvc.tests.mvc.controller.mediatype.MediaTypeTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.109 sec - in ee.jakarta.tck.mvc.tests.mvc.controller.mediatype.MediaTypeTest
+Running ee.jakarta.tck.mvc.tests.mvc.controller.inject.InjectParamsTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.047 sec - in ee.jakarta.tck.mvc.tests.mvc.controller.inject.InjectParamsTest
 
 Results :
 
@@ -93,7 +92,7 @@ http://arquillian.org/docs/[Arquillian documentation] to learn more.
 
 Generally, you will have to follow these steps:
 
-* Replace the `arquillian-glassfish-remote-3.1` Arquillian adapter with the adapter for your environment
+* Replace the `arquillian-glassfish-server-remote` Arquillian adapter with the adapter for your environment
   in the `pom.xml` file.
 * Then adjust the `arquillian.xml` file as described in the Arquillian adapter documentation.
   This typically includes adjusting port numbers and providing credentials for performing remote deployments.
@@ -106,14 +105,23 @@ The `BaseArchiveProvider` is used by the TCK to create a base web application ar
 application in the specific target environment. The TCK then just adds controllers, views and other
 artifacts to that base archive and deploys it to the target container.
 
-As the template project runs the TCK against Eclipse Glassfish 6.0.0 which doesn't provide support for Jakarta MVC {mvc-spec-version}
-out of the box, the corresponding archive provider creates a web application archive which includes both
-the Jakarta MVC {mvc-spec-version} API JAR and the reference implementation Eclipse Krazo in `/WEB-INF/lib`.
+The template project runs the TCK against Eclipse GlassFish 9.x. Its archive provider creates a web application archive
+which includes both the Jakarta MVC {mvc-spec-version} API JAR and the reference implementation Eclipse Krazo in `/WEB-INF/lib`.
 
 The default implementation provided with the template project looks like this:
 
 [source,java,subs="attributes"]
 ----
+package ee.jakarta.tck.mvc.runner;
+
+import java.io.File;
+
+import org.jboss.shrinkwrap.api.ShrinkWrap;
+import org.jboss.shrinkwrap.api.spec.WebArchive;
+import org.jboss.shrinkwrap.resolver.api.maven.Maven;
+
+import ee.jakarta.tck.mvc.api.BaseArchiveProvider;
+
 public class KrazoGlassfishProvider implements BaseArchiveProvider {
 
     @Override
@@ -121,7 +129,7 @@ public class KrazoGlassfishProvider implements BaseArchiveProvider {
 
         File[] dependencies = Maven.resolver()
                 .resolve(
-                        "javkarta.mvc:jakarta.mvc-api:{mvc-api-version}",
+                        "jakarta.mvc:jakarta.mvc-api:{mvc-api-version}",
                         "org.eclipse.krazo:krazo-core:{krazo-version}",
                         "org.eclipse.krazo:krazo-jersey:{krazo-version}"
                 )
@@ -173,5 +181,5 @@ The relevant section in the template project looks like this:
 </plugin>
 ----
 
-If you provide a custom implementation of `ArchiveBaseProvider`, you will have to adjust the configuration
-and change the FQCN if the implementation class.
+If you provide a custom implementation of `BaseArchiveProvider`, you will have to adjust the configuration
+and change the FQCN of the implementation class.
