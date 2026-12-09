@@ -20,13 +20,13 @@ import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
 import org.htmlunit.WebResponse;
 import org.jboss.arquillian.container.test.api.Deployment;
-import org.jboss.arquillian.junit.Arquillian;
+import org.jboss.arquillian.junit5.ArquillianExtension;
 import org.jboss.arquillian.test.api.ArquillianResource;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jboss.test.audit.annotations.SpecAssertion;
 import org.jboss.test.audit.annotations.SpecVersion;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import ee.jakarta.tck.mvc.Sections;
 import ee.jakarta.tck.mvc.util.Archives;
 
@@ -35,10 +35,10 @@ import java.net.URL;
 
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.hamcrest.MatcherAssert.assertThat;
 
-@RunWith(Arquillian.class)
+@ExtendWith(ArquillianExtension.class)
 @SpecVersion(spec = "mvc", version = "3.1")
 public class MediaTypeTest {
 
@@ -103,8 +103,8 @@ public class MediaTypeTest {
 
         String message = "GET mvc/mediatype/" + path + " with Accept: " + accept;
         if (response.getStatusCode() != 406) {
-            assertEquals(message, 200, response.getStatusCode());
-            assertEquals(message, "text/html", response.getContentType());
+            assertEquals(200, response.getStatusCode(), message);
+            assertEquals("text/html", response.getContentType(), message);
             assertThat(message, response.getContentAsString(), containsString("Some rendered view"));
         }
 

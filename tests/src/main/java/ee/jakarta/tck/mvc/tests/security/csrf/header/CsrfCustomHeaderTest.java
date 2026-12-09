@@ -23,15 +23,15 @@ import org.htmlunit.WebResponse;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.util.NameValuePair;
 import org.jboss.arquillian.container.test.api.Deployment;
-import org.jboss.arquillian.junit.Arquillian;
+import org.jboss.arquillian.junit5.ArquillianExtension;
 import org.jboss.arquillian.test.api.ArquillianResource;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jboss.test.audit.annotations.SpecAssertion;
 import org.jboss.test.audit.annotations.SpecAssertions;
 import org.jboss.test.audit.annotations.SpecVersion;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import ee.jakarta.tck.mvc.Sections;
 import ee.jakarta.tck.mvc.util.Archives;
 import ee.jakarta.tck.mvc.util.MvcMatchers;
@@ -42,9 +42,9 @@ import java.util.Collections;
 
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 
-@RunWith(Arquillian.class)
+@ExtendWith(ArquillianExtension.class)
 @SpecVersion(spec = "mvc", version = "3.1")
 public class CsrfCustomHeaderTest {
 
@@ -62,7 +62,7 @@ public class CsrfCustomHeaderTest {
                 .build();
     }
 
-    @Before
+    @BeforeEach
     public void before() {
         webClient = new WebClient();
         webClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
