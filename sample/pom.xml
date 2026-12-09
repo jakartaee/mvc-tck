@@ -42,7 +42,7 @@
                     <dependenciesToScan>jakarta.mvc.tck:mvc-tck-tests</dependenciesToScan>
                     <systemProperties>
                         <ee.jakarta.tck.mvc.api.BaseArchiveProvider>
-                            jakarta.mvc.tck.runner.KrazoGlassfishProvider
+                            ee.jakarta.tck.mvc.runner.KrazoGlassfishProvider
                         </ee.jakarta.tck.mvc.api.BaseArchiveProvider>
                     </systemProperties>
                 </configuration>
