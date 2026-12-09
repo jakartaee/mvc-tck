@@ -43,10 +43,21 @@ The project uses Apache Maven and contains just three files:
   This Java class is an implementation of the `ee.jakarta.tck.mvc.api.BaseArchiveProvider` interface which is part of the TCK.
   The responsibility of the archive provider is to create a base Shrinkwrap archive which is used by all TCK
   tests. The archive produced by the provider depends on the specific environment you are running the tests
-  against. The `KrazoGlassfishProvider` builds an archive which adds the Jakarta MVC {mvc-spec-version} API JAR and
+  against. Eclipse GlassFish 9.x already includes Jakarta MVC and Eclipse Krazo, but the sample tests the versions it declares itself:
+  the `KrazoGlassfishProvider` builds an archive which adds the Jakarta MVC {mvc-spec-version} API JAR and
   Eclipse Krazo to the `/WEB-INF/lib` directory of the archive so that both are deployed as part of the web application.
 
-Running the TCK is simple. First you have to download, unpack and start Eclipse GlassFish 9.x.
+Running the TCK is simple. First you have to download and unpack Eclipse GlassFish 9.x.
+Remove the Jakarta MVC API and Eclipse Krazo included in GlassFish, so that the TCK runs against the versions added
+by the archive provider, and start GlassFish:
+
+[source,sh]
+----
+rm glassfish9/glassfish/modules/jakarta.mvc-api.jar
+rm glassfish9/glassfish/modules/krazo-*.jar
+glassfish9/bin/asadmin start-domain
+----
+
 Then just execute the following command in the sample project folder to run the TCK against this Eclipse GlassFish 9.x instance:
 
 [source,sh]
@@ -105,7 +116,8 @@ The `BaseArchiveProvider` is used by the TCK to create a base web application ar
 application in the specific target environment. The TCK then just adds controllers, views and other
 artifacts to that base archive and deploys it to the target container.
 
-The template project runs the TCK against Eclipse GlassFish 9.x. Its archive provider creates a web application archive
+The template project runs the TCK against Eclipse GlassFish 9.x, with the Jakarta MVC API and Eclipse Krazo included in GlassFish
+removed as described above. Its archive provider creates a web application archive
 which includes both the Jakarta MVC {mvc-spec-version} API JAR and the reference implementation Eclipse Krazo in `/WEB-INF/lib`.
 
 The default implementation provided with the template project looks like this:
