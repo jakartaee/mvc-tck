@@ -21,13 +21,13 @@ import org.htmlunit.WebClient;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlPage;
 import org.jboss.arquillian.test.api.ArquillianResource;
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 
 import java.io.IOException;
 import java.net.URL;
 
 import static org.hamcrest.CoreMatchers.equalTo;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 public abstract class AbstractNumericTest {
 
@@ -36,7 +36,7 @@ public abstract class AbstractNumericTest {
 
     private WebClient webClient;
 
-    @Before
+    @BeforeEach
     public void before() {
         webClient = new WebClient();
         webClient.getOptions().setThrowExceptionOnFailingStatusCode(false);

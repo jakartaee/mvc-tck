@@ -22,14 +22,14 @@ import org.htmlunit.html.HtmlPage;
 import jakarta.mvc.security.Csrf;
 import org.hamcrest.CoreMatchers;
 import org.jboss.arquillian.container.test.api.Deployment;
-import org.jboss.arquillian.junit.Arquillian;
+import org.jboss.arquillian.junit5.ArquillianExtension;
 import org.jboss.arquillian.test.api.ArquillianResource;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jboss.test.audit.annotations.SpecAssertion;
 import org.jboss.test.audit.annotations.SpecVersion;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import ee.jakarta.tck.mvc.Sections;
 import ee.jakarta.tck.mvc.util.Archives;
 import ee.jakarta.tck.mvc.util.MvcMatchers;
@@ -38,10 +38,10 @@ import java.io.IOException;
 import java.net.URL;
 
 import static org.hamcrest.CoreMatchers.equalTo;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.hamcrest.MatcherAssert.assertThat;
 
-@RunWith(Arquillian.class)
+@ExtendWith(ArquillianExtension.class)
 @SpecVersion(spec = "mvc", version = "3.1")
 public class CsrfBaseTest {
 
@@ -58,7 +58,7 @@ public class CsrfBaseTest {
                 .build();
     }
 
-    @Before
+    @BeforeEach
     public void before() {
         webClient = new WebClient();
         webClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
@@ -106,7 +106,7 @@ public class CsrfBaseTest {
         assertThat(page.getWebResponse().getStatusCode(), equalTo(200));
 
         DomElement inputHidden = page.getElementById("token");
-        assertNotNull("Hidden input not found", inputHidden);
+        assertNotNull(inputHidden, "Hidden input not found");
         assertThat(inputHidden.getAttribute("name"), MvcMatchers.isNotBlank());
         assertThat(inputHidden.getAttribute("value"), MvcMatchers.isNotBlank());
 

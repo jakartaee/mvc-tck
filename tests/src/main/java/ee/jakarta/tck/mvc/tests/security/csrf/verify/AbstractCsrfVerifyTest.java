@@ -21,14 +21,14 @@ import org.htmlunit.WebClient;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlPage;
 import org.jboss.arquillian.test.api.ArquillianResource;
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 
 import java.io.IOException;
 import java.net.URL;
 
 import static org.hamcrest.CoreMatchers.equalTo;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 abstract class AbstractCsrfVerifyTest {
 
@@ -37,7 +37,7 @@ abstract class AbstractCsrfVerifyTest {
     @ArquillianResource
     private URL baseUrl;
 
-    @Before
+    @BeforeEach
     public void before() {
         webClient = new WebClient();
         webClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
@@ -53,21 +53,21 @@ abstract class AbstractCsrfVerifyTest {
         // fill name input
         String nameInputId = "input-" + formType;
         DomElement nameInputElement = formPage.getElementById(nameInputId);
-        assertNotNull("Name input element not found", nameInputElement);
+        assertNotNull(nameInputElement, "Name input element not found");
         nameInputElement.setAttribute("value", name);
 
         // change CSRF token if the test verifies invalid token usage
         if (!submitValidToken) {
             String tokenInputId = "token-" + formType;
             DomElement tokenInputElement = formPage.getElementById(tokenInputId);
-            assertNotNull("Token input element not found", tokenInputElement);
+            assertNotNull(tokenInputElement, "Token input element not found");
             tokenInputElement.setAttribute("value", "INVALID-TOKEN");
         }
 
         // submit form
         String submitButtonId = "submit-" + formType;
         DomElement submitButton = formPage.getElementById(submitButtonId);
-        assertNotNull("Submit button not found", submitButton);
+        assertNotNull(submitButton, "Submit button not found");
         return submitButton.click();
 
 
